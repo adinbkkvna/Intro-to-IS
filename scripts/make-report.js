@@ -1,4 +1,4 @@
-
+// Runs all tests and writes docs/TEST_REPORT.md. Usage: npm run test:report
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +20,7 @@ const date = new Date().toISOString().slice(0, 16).replace('T', ' ');
 let md = `# Test report\n\nGenerated: ${date} UTC. Command: \`npm run test:report\`\n\n`;
 md += `**Result: ${passed} of ${tests.length} tests passed.**\n\n| ID | Area | Test | Result |\n|---|---|---|---|\n`;
 for (const t of tests) md += `| ${t.name.slice(0, 3)} | ${area(t.name)} | ${t.name.slice(4)} | ${t.pass ? 'PASS' : '**FAIL**'} |\n`;
-
+// Browser tests (need: npx playwright install chromium). If they cannot run, the report says so.
 const ui = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'tests/e2e/ui.e2e.js'], { encoding: 'utf8', env: process.env });
 const uiRows = [];
 for (const l of ui.stdout.split('\n')) { const m = l.match(/^(ok|not ok) \d+ - (U\d{2} .+?)(?: # .*)?$/); if (m) uiRows.push({ pass: m[1] === 'ok', name: m[2] }); }
