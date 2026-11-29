@@ -1,4 +1,4 @@
-# FitZone: Gym Booking System (team cutefairy)
+# FitZone: Gym Booking System 
 
 Black and red theme. The first page is the login page. Features chosen from our student survey (docs/survey-results.md): trainer profiles, class filter, evening classes, 2-hour cancel rule.
 
