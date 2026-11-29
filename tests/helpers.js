@@ -1,6 +1,5 @@
-// Test helpers. Owner: Naima (Student 1, backend tests and user flow).
-// Tests run against the database in DATABASE_URL. Use a separate test database if you can.
-process.env.BCRYPT_COST = process.env.BCRYPT_COST || '4';        // fast hashing in tests
+
+process.env.BCRYPT_COST = process.env.BCRYPT_COST || '4';        
 process.env.LOGIN_RATE_LIMIT = process.env.LOGIN_RATE_LIMIT || '1000';
 
 const app = require('../src/app');
@@ -19,7 +18,7 @@ async function stop() {
   await db.pool.end();
 }
 
-// A tiny HTTP client that keeps the login cookie, like a browser does.
+
 function client() {
   let cookie = '';
   async function call(method, path, body) {
@@ -41,7 +40,7 @@ function client() {
   };
 }
 
-// A request with a hand-made cookie (to test forged tokens)
+
 async function raw(path, cookie) {
   const res = await fetch(base + path, { headers: { Cookie: cookie } });
   return { status: res.status };
