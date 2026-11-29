@@ -1,5 +1,3 @@
-// Frontend tests (static checks, no browser). Owner: Adina (Student 4, tester).
-// They read the real files and the pages served by the real server.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +7,7 @@ const url = (p) => `http://127.0.0.1:${h.port()}${p}`;
 
 const PUB = path.join(__dirname, '..', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
-// all browser scripts together (the code is split by person: common, rating, payments, filters, i18n, app)
+
 const JS_FILES = ['common', 'i18n', 'rating', 'payments', 'filters', 'app'].map((n) => `js/${n}.js`);
 const allJs = () => JS_FILES.map(read).join('\n');
 const PAGES = ['index', 'register', 'sessions', 'trainers', 'profile', 'admin', 'manage'];
