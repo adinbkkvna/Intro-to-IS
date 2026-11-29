@@ -1,5 +1,3 @@
-// Points, levels, streaks and badges (Week 12). Everything is calculated from the bookings table,
-// so there is no extra data to keep in sync. Backend: Aiman (Student 1).
 const db = require('../db');
 
 const POINTS_ATTENDED = 10;
@@ -11,7 +9,7 @@ const LEVELS = [
   { name: 'Platinum', from: 300 },
 ];
 
-function weekStart(d) {            // Monday 00:00 of the week of d, as a number
+function weekStart(d) {            
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
   return x.getTime();
@@ -22,7 +20,6 @@ function streaks(dates, now = new Date()) {
   const weeks = [...new Set(dates.map(weekStart))].sort((a, b) => a - b);
   let best = 0, run = 0, prev = null;
   for (const w of weeks) { run = prev !== null && Math.round((w - prev) / WEEK) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = w; }
-  // current streak counts only if the last active week is this week or the week before
   const thisWeek = weekStart(now);
   let current = 0;
   if (weeks.length && thisWeek - weeks[weeks.length - 1] <= WEEK) {

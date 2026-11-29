@@ -1,13 +1,12 @@
-// Manager report (SIS 9 dashboard data). Only staff and admin. Backend: Aiman (Student 1).
 const express = require('express');
 const db = require('../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { notify } = require('../services/waitlist');
+const { STATUS_SQL } = require('../services/subscription');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('staff', 'admin'));
 
-// GET /api/admin/report  fill rate and no-show for finished sessions in the last 14 days
 router.get('/report', async (req, res) => {
   const past = `start_time < NOW() AND start_time >= NOW() - INTERVAL '14 days'`;
 
@@ -51,7 +50,6 @@ router.get('/report', async (req, res) => {
            COUNT(*)::int AS sessions
     FROM v_session_fill WHERE ${past} GROUP BY trainer ORDER BY fill_rate_pct DESC NULLS LAST`);
 
-  // money (demo payments of the last 30 days) by plan
   const revenue = await db.query(`
     SELECT COALESCE(p.name, 'Other') AS plan, COUNT(*)::int AS payments, COALESCE(SUM(pay.amount), 0)::float AS amount
     FROM payments pay LEFT JOIN membership_plans p ON p.plan_id = pay.plan_id
@@ -59,7 +57,6 @@ router.get('/report', async (req, res) => {
     GROUP BY p.name ORDER BY amount DESC`);
   const revenueTotal = revenue.rows.reduce((a, r) => a + r.amount, 0);
 
-  // cancellations of finished sessions in the last 14 days, and open waiting lists
   const canc = await db.query(`
     SELECT COUNT(*) FILTER (WHERE b.status = 'cancelled')::int AS cancelled, COUNT(*)::int AS total
     FROM bookings b JOIN sessions s ON s.session_id = b.session_id
@@ -69,7 +66,19 @@ router.get('/report', async (req, res) => {
     FROM waitlist w JOIN sessions s ON s.session_id = w.session_id WHERE s.start_time > NOW()`);
   const c = canc.rows[0];
 
+  const ratings = await db.query(`
+    SELECT t.full_name AS name, ROUND(AVG(r.rating), 1)::float AS avg_rating, COUNT(r.*)::int AS reviews
+    FROM trainers t LEFT JOIN reviews r ON r.trainer_id = t.trainer_id GROUP BY t.trainer_id, t.full_name`);
+  const rmap = Object.fromEntries(ratings.rows.map((r) => [r.name, r]));
+  byTrainer.rows.forEach((t) => { const r = rmap[t.name] || {}; t.avg_rating = r.avg_rating === undefined ? null : r.avg_rating; t.reviews = r.reviews || 0; });
+  const subs = await db.query(`
+    SELECT ${STATUS_SQL} AS st, COUNT(*)::int AS n FROM members m WHERE m.role = 'member' GROUP BY 1`);
+  const subscriptions = { paid: 0, trial: 0, unpaid: 0, inactive: 0 };
+  subs.rows.forEach((r) => { subscriptions[r.st] = r.n; });
+  const overall = await db.query('SELECT ROUND(AVG(rating), 1)::float AS avg, COUNT(*)::int AS n FROM reviews');
+
   res.json({
+    subscriptions, ratings: overall.rows[0],
     kpi: kpi.rows[0], by_time_slot: slots.rows, action_list: actions.rows, target_fill_pct: 70,
     by_class: byClass.rows, by_trainer: byTrainer.rows,
     revenue: { total: Math.round(revenueTotal), by_plan: revenue.rows },
@@ -78,10 +87,31 @@ router.get('/report', async (req, res) => {
   });
 });
 
-// ---------- Schedule management (Week 12) ----------
+router.get('/members', async (req, res) => {
+  const want = req.query.status;
+  if (want !== undefined && !['paid', 'trial', 'unpaid', 'inactive'].includes(want)) return res.status(400).json({ error: 'Unknown status' });
+  const { rows } = await db.query(
+    `SELECT * FROM (
+       SELECT m.member_id, m.full_name, m.email, p.name AS plan, to_char(m.valid_until, 'YYYY-MM-DD') AS valid_until, m.auto_renew,
+              ${STATUS_SQL} AS subscription_status
+       FROM members m JOIN membership_plans p ON p.plan_id = m.plan_id WHERE m.role = 'member') x
+     WHERE ($1::text IS NULL OR subscription_status = $1)
+     ORDER BY CASE subscription_status WHEN 'unpaid' THEN 0 WHEN 'trial' THEN 1 ELSE 2 END, valid_until, full_name LIMIT 100`, [want || null]);
+  res.json({ members: rows });
+});
+
+router.get('/reviews', async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT r.review_id, r.rating, r.comment, r.created_at, t.full_name AS trainer, c.name AS class_name
+     FROM reviews r JOIN trainers t ON t.trainer_id = r.trainer_id
+     JOIN sessions s ON s.session_id = r.session_id JOIN classes c ON c.class_id = s.class_id
+     WHERE ($1::boolean IS NOT TRUE OR r.rating <= 2)
+     ORDER BY r.created_at DESC, r.review_id DESC LIMIT 15`, [req.query.low === '1']);
+  res.json({ reviews: rows });
+});
+
 const TIME_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}$/;
 
-// GET /api/admin/options  lists for the "new class" form
 router.get('/options', async (req, res) => {
   const [classes, trainers, rooms] = await Promise.all([
     db.query('SELECT class_id, name FROM classes ORDER BY name'),
@@ -91,7 +121,6 @@ router.get('/options', async (req, res) => {
   res.json({ classes: classes.rows, trainers: trainers.rows, rooms: rooms.rows });
 });
 
-// GET /api/admin/sessions?scope=upcoming|past   upcoming (next 14 days) or finished (last 14 days)
 router.get('/sessions', async (req, res) => {
   const past = req.query.scope === 'past';
   const { rows } = await db.query(`
@@ -108,7 +137,6 @@ router.get('/sessions', async (req, res) => {
   res.json({ sessions: rows });
 });
 
-// POST /api/admin/sessions  { class_id, trainer_id, room_id, start_time: "YYYY-MM-DDTHH:MM", duration_min, capacity }
 router.post('/sessions', async (req, res) => {
   const b = req.body || {};
   if (![b.class_id, b.trainer_id, b.room_id].every(Number.isInteger)) return res.status(400).json({ error: 'Choose class, trainer and room' });
@@ -132,7 +160,6 @@ router.post('/sessions', async (req, res) => {
   }
 });
 
-// POST /api/admin/sessions/:id/cancel  cancels the whole class: all bookings are cancelled and everybody is told
 router.post('/sessions/:id/cancel', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid session' });
@@ -153,7 +180,6 @@ router.post('/sessions/:id/cancel', async (req, res) => {
   res.json({ ok: true, bookings_cancelled: hit.rowCount, waiting_removed: waiting.rowCount });
 });
 
-// GET /api/admin/sessions/:id/roster  who booked this class
 router.get('/sessions/:id/roster', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid session' });
@@ -163,7 +189,6 @@ router.get('/sessions/:id/roster', async (req, res) => {
   res.json({ roster: rows });
 });
 
-// PATCH /api/admin/bookings/:id  { status: "attended" | "no_show" }  only after the class has started
 router.patch('/bookings/:id', async (req, res) => {
   const id = Number(req.params.id);
   const status = req.body && req.body.status;

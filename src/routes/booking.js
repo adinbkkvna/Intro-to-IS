@@ -1,13 +1,12 @@
-// Plans, sessions and bookings. Backend: Aiman (Student 1). The rules themselves live in the database (db/schema.sql).
 const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { promoteFromWaitlist } = require('../services/waitlist');
+const { renewIfDue } = require('../services/subscription');
 
 const router = express.Router();
 const CANCEL_HOURS = 2;
 
-// GET /api/plans  (public, used by the registration page)
 router.get('/plans', async (req, res) => {
   const { rows } = await db.query(
     'SELECT plan_id, name, price, duration_days FROM membership_plans ORDER BY plan_id'
@@ -15,7 +14,6 @@ router.get('/plans', async (req, res) => {
   res.json({ plans: rows });
 });
 
-// GET /api/sessions  upcoming sessions with free places and my own booking
 router.get('/sessions', requireAuth, async (req, res) => {
   const { rows } = await db.query(
     `SELECT s.session_id, c.name AS class_name, t.full_name AS trainer, r.name AS room,
@@ -40,7 +38,6 @@ router.get('/sessions', requireAuth, async (req, res) => {
   res.json({ sessions: rows });
 });
 
-// POST /api/bookings  { session_id }
 router.post('/bookings', requireAuth, async (req, res) => {
   const sessionId = req.body && req.body.session_id;
   if (!Number.isInteger(sessionId)) return res.status(400).json({ error: 'Choose a session' });
@@ -48,6 +45,7 @@ router.post('/bookings', requireAuth, async (req, res) => {
   const s = await db.query('SELECT start_time, is_cancelled FROM sessions WHERE session_id = $1', [sessionId]);
   if (s.rows.length === 0) return res.status(404).json({ error: 'Session not found' });
   if (s.rows[0].is_cancelled) return res.status(409).json({ error: 'This class was cancelled' });
+  await renewIfDue(req.user.member_id);
   const mem = await db.query('SELECT (valid_until >= CURRENT_DATE) AS paid FROM members WHERE member_id = $1', [req.user.member_id]);
   if (!mem.rows[0].paid) return res.status(402).json({ error: 'Your membership has expired. Renew it in your profile' });
   if (new Date(s.rows[0].start_time) <= new Date()) {
@@ -67,9 +65,7 @@ router.post('/bookings', requireAuth, async (req, res) => {
   }
 });
 
-// DELETE /api/bookings/:id  cancels my own booking. Policy (docs/CANCEL_POLICY.md):
-//   more than 2 hours before the class: free cancel, the place goes to the waiting list;
-//   less than 2 hours before, or after the start: not possible (survey Q11).
+
 router.delete('/bookings/:id', requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid booking' });
@@ -88,7 +84,6 @@ router.delete('/bookings/:id', requireAuth, async (req, res) => {
   res.json({ ok: true, promoted_member_id: promoted });
 });
 
-// POST /api/waitlist  { session_id }  only for full sessions
 router.post('/waitlist', requireAuth, async (req, res) => {
   const sessionId = req.body && req.body.session_id;
   if (!Number.isInteger(sessionId)) return res.status(400).json({ error: 'Choose a session' });
@@ -116,7 +111,6 @@ router.post('/waitlist', requireAuth, async (req, res) => {
   res.status(201).json({ position: pos.rows[0].position });
 });
 
-// DELETE /api/waitlist/:sessionId  leave the waiting list
 router.delete('/waitlist/:sessionId', requireAuth, async (req, res) => {
   const sessionId = Number(req.params.sessionId);
   if (!Number.isInteger(sessionId)) return res.status(400).json({ error: 'Invalid session' });
@@ -125,11 +119,12 @@ router.delete('/waitlist/:sessionId', requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/trainers  who teaches what (survey Q12: trainer info is the most wanted feature)
 router.get('/trainers', requireAuth, async (req, res) => {
   const { rows } = await db.query(
     `SELECT t.trainer_id, t.full_name, t.speciality, t.bio,
-            COUNT(s.*) FILTER (WHERE NOT s.is_cancelled AND s.start_time > NOW() AND s.start_time < NOW() + INTERVAL '14 days')::int AS upcoming_sessions
+            COUNT(s.*) FILTER (WHERE NOT s.is_cancelled AND s.start_time > NOW() AND s.start_time < NOW() + INTERVAL '14 days')::int AS upcoming_sessions,
+            (SELECT ROUND(AVG(r.rating), 1)::float FROM reviews r WHERE r.trainer_id = t.trainer_id) AS avg_rating,
+            (SELECT COUNT(*)::int FROM reviews r WHERE r.trainer_id = t.trainer_id) AS review_count
      FROM trainers t LEFT JOIN sessions s ON s.trainer_id = t.trainer_id
      GROUP BY t.trainer_id ORDER BY t.full_name`);
   res.json({ trainers: rows });

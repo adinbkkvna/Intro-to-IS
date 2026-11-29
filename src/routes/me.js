@@ -1,26 +1,26 @@
-// Profile of the logged-in member. Backend: Aiman (Student 1).
 const express = require('express');
 const db = require('../db');
 const sec = require('../security');
 const { requireAuth } = require('../middleware/auth');
 const { statsFor } = require('../services/gamification');
+const { STATUS_SQL, renewIfDue } = require('../services/subscription');
 
 const router = express.Router();
 router.use(requireAuth);
 
 const PROFILE_SQL = `
-  SELECT m.member_id, m.full_name, m.email, m.phone, m.role, m.status, m.join_date, to_char(m.valid_until, 'YYYY-MM-DD') AS valid_until, (m.valid_until >= CURRENT_DATE) AS membership_paid,
+  SELECT m.member_id, m.full_name, m.email, m.phone, m.role, m.status, m.join_date, to_char(m.valid_until, 'YYYY-MM-DD') AS valid_until, (m.valid_until >= CURRENT_DATE) AS membership_paid, m.auto_renew,
+         ${STATUS_SQL} AS subscription_status,
          p.plan_id, p.name AS plan_name, p.price AS plan_price
   FROM members m JOIN membership_plans p ON p.plan_id = m.plan_id
   WHERE m.member_id = $1`;
 
-// GET /api/me
 router.get('/', async (req, res) => {
+  await renewIfDue(req.user.member_id);
   const { rows } = await db.query(PROFILE_SQL, [req.user.member_id]);
   res.json({ member: rows[0] });
 });
 
-// PATCH /api/me  { full_name?, phone?, plan_id? }
 router.patch('/', async (req, res) => {
   const { full_name, phone, plan_id } = req.body || {};
   const name = full_name === undefined ? null : String(full_name).trim();
@@ -47,7 +47,6 @@ router.patch('/', async (req, res) => {
   res.json({ member: rows[0] });
 });
 
-// POST /api/me/password  { current_password, new_password }
 router.post('/password', async (req, res) => {
   const { current_password, new_password } = req.body || {};
   const { rows } = await db.query('SELECT password_hash FROM members WHERE member_id = $1', [req.user.member_id]);
@@ -61,10 +60,10 @@ router.post('/password', async (req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/me/bookings
 router.get('/bookings', async (req, res) => {
   const { rows } = await db.query(
-    `SELECT b.booking_id, b.status, b.cancelled_at, b.cancelled_by, s.is_cancelled AS class_cancelled, s.session_id, c.name AS class_name, t.full_name AS trainer,
+    `SELECT b.booking_id, b.status, b.cancelled_at, b.cancelled_by, s.is_cancelled AS class_cancelled, s.session_id,
+            (SELECT rating FROM reviews rv WHERE rv.member_id = b.member_id AND rv.session_id = b.session_id) AS my_rating, c.name AS class_name, t.full_name AS trainer,
             r.name AS room, s.start_time, s.end_time
      FROM bookings b
      JOIN sessions s ON s.session_id = b.session_id
@@ -79,12 +78,10 @@ router.get('/bookings', async (req, res) => {
   res.json({ bookings: rows });
 });
 
-// GET /api/me/stats  points, level, streak and badges
 router.get('/stats', async (req, res) => {
   res.json({ stats: await statsFor(req.user.member_id) });
 });
 
-// GET /api/me/waitlist  the waiting lists I am on
 router.get('/waitlist', async (req, res) => {
   const { rows } = await db.query(
     `SELECT w.session_id, c.name AS class_name, s.start_time, t.full_name AS trainer,
@@ -95,7 +92,6 @@ router.get('/waitlist', async (req, res) => {
   res.json({ waitlist: rows });
 });
 
-// GET /api/me/notifications  latest messages; POST /api/me/notifications/read marks all as read
 router.get('/notifications', async (req, res) => {
   const { rows } = await db.query(
     `SELECT notification_id, kind, message, created_at, read_at FROM notifications

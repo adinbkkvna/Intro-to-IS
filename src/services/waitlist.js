@@ -1,5 +1,3 @@
-// Waiting list and notifications. Backend: Aiman (Student 1).
-// When a place is freed, the first person on the waiting list gets it automatically.
 const db = require('../db');
 
 async function notify(memberId, kind, message) {
@@ -14,7 +12,6 @@ async function sessionLabel(sessionId) {
   return rows.length ? rows[0].label : 'a class';
 }
 
-// Gives the free place to the first valid person in the queue. Returns the member id or null.
 async function promoteFromWaitlist(sessionId) {
   for (let i = 0; i < 20; i++) {
     const { rows } = await db.query(
@@ -27,8 +24,7 @@ async function promoteFromWaitlist(sessionId) {
       try {
         await db.query('INSERT INTO bookings (member_id, session_id) VALUES ($1, $2)', [w.member_id, sessionId]);
       } catch (err) {
-        if (err.message === 'This session is full') return null;   // still full: everybody keeps waiting
-        // already booked or rule problem: remove this entry and try the next person
+        if (err.message === 'This session is full') return null;  
         await db.query('DELETE FROM waitlist WHERE waitlist_id = $1', [w.waitlist_id]);
         continue;
       }
