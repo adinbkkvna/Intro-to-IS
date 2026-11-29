@@ -1,5 +1,4 @@
-// Week 13 tests: feedback and rating, subscription status (paid / unpaid), auto-renew, manager view.
-// Owner: Naima (Student 1, backend tests and user flow). Run: npm test
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop, client, db, unique } = require('./helpers');
@@ -9,7 +8,6 @@ const run = unique();
 const email = (n) => `w13-${n}-${run}@example.com`;
 let trainerId, roomId, slot = 0;
 
-// A finished class (started a few hours ago) with our own trainer and room
 async function pastSession() {
   slot += 1;
   const { rows } = await db.query(
@@ -53,7 +51,7 @@ test.after(async () => {
   await stop();
 });
 
-// ---------- feedback and rating ----------
+
 test('T43 a member who attended a class can rate it, and the review is visible on the trainer', async () => {
   const s = await pastSession(); const m = await newMember('a43');
   await bookingStatus(m.id, s, 'attended');
@@ -132,7 +130,7 @@ test('T50 my bookings show my rating after I rated', async () => {
   assert.equal((await m.c.get('/api/me/bookings')).data.bookings.find((b) => b.session_id === s).my_rating, 4);
 });
 
-// ---------- subscription: paid / trial / unpaid ----------
+
 test('T51 subscription status: new member is on trial, paying makes it paid, an ended membership is unpaid', async () => {
   const m = await newMember('a51');
   assert.equal((await m.c.get('/api/me')).data.member.subscription_status, 'trial');
@@ -159,7 +157,7 @@ test('T53 auto-renew: needs true or false, and renews an ended subscription with
   assert.equal((await m.c.patch('/api/payments/subscription', {})).status, 400);
   assert.equal((await m.c.patch('/api/payments/subscription', { auto_renew: true })).data.auto_renew, true);
   await db.query(`UPDATE members SET valid_until = CURRENT_DATE - 2 WHERE member_id = $1`, [m.id]);
-  const me = (await m.c.get('/api/me')).data.member;           // opening the profile renews it
+  const me = (await m.c.get('/api/me')).data.member;         
   assert.equal(me.subscription_status, 'paid');
   assert.equal(me.auto_renew, true);
   const pays = (await db.query('SELECT COUNT(*)::int AS n FROM payments WHERE member_id = $1', [m.id])).rows[0].n;
@@ -186,7 +184,7 @@ test('T55 turning auto-renew off keeps the time that is already paid', async () 
   assert.equal((await m.c.get('/api/me')).data.member.subscription_status, 'paid');
 });
 
-// ---------- manager view ----------
+
 test('T56 the manager sees paid and unpaid members; a member is refused', async () => {
   const m = await newMember('a56');
   await db.query(`UPDATE members SET valid_until = CURRENT_DATE - 5 WHERE member_id = $1`, [m.id]);
