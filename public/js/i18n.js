@@ -1,18 +1,15 @@
-// Languages: English (default) and Russian. Owner: Aizere (Student 5).
-// The page is written in English. When the user picks RU, every text on the page is replaced with a
-// Russian one from this dictionary. A text without a translation stays in English (nothing breaks).
-// Only textContent and attributes are changed, never HTML.
+
 (function () {
   'use strict';
   const FZ = (window.FZ = window.FZ || {});
   const KEY = 'fz_lang';
 
   const RU = {
-    // navigation and common
+    
     'Classes': 'Занятия', 'Trainers': 'Тренеры', 'Profile': 'Профиль', 'Manager report': 'Отчёт менеджера', 'Schedule': 'Расписание',
     'Log out': 'Выйти', 'Log in': 'Войти', 'Sign up': 'Регистрация', 'Loading...': 'Загрузка...', 'Save changes': 'Сохранить',
     'Something went wrong': 'Что-то пошло не так',
-    // login and register
+    
     'Train more.': 'Больше тренируйся.', 'Wait less.': 'Меньше жди.',
     'FitZone lets you see free places live, book or cancel in one click, and keep your history in one place.': 'FitZone показывает свободные места онлайн, позволяет записаться и отменить в один клик и хранит всю историю в одном месте.',
     'Free cancelling up to 2 hours before': 'Бесплатная отмена за 2 часа до занятия',
@@ -24,7 +21,7 @@
     'Email': 'Эл. почта', 'Password': 'Пароль', 'Full name': 'Полное имя', 'Phone': 'Телефон', 'Membership plan': 'Абонемент',
     'At least 8 characters, with a letter and a digit.': 'Минимум 8 символов, буква и цифра.',
     'We store only your name, email, phone and a password hash. No card data.': 'Мы храним только имя, почту, телефон и хеш пароля. Данных карты нет.',
-    // sessions
+    
     'Book a class': 'Запись на занятие', 'Free places update live. Booking is saved at once.': 'Свободные места обновляются сразу. Запись сохраняется мгновенно.',
     'Book': 'Записаться', 'Booked': 'Вы записаны', 'Cancel': 'Отменить', 'Locked': 'Закрыто', 'Full': 'Мест нет', 'Leave list': 'Выйти из списка',
     'Join waiting list': 'В лист ожидания', 'Join a waiting list': 'В лист ожидания', 'Cancelling closes 2 hours before the class': 'Отмена закрывается за 2 часа до занятия',
@@ -34,7 +31,7 @@
     'No classes match these filters.': 'Нет занятий по выбранным фильтрам.',
     'Booked. See you there!': 'Вы записаны. До встречи!', 'Booking cancelled': 'Запись отменена', 'You left the waiting list': 'Вы вышли из листа ожидания',
     'Book and cancel (free until 2 hours before)': 'Запись и отмена (бесплатно за 2 часа до начала)',
-    // profile
+    
     'Your profile': 'Ваш профиль', 'Your details': 'Ваши данные', 'Email (cannot be changed)': 'Эл. почта (нельзя изменить)', 'Subscription': 'Абонемент',
     'Paid until': 'Оплачено до', 'Status': 'Статус', 'Plan': 'Тариф', 'Amount': 'Сумма', 'Date': 'Дата', 'Payments': 'Платежи', 'Result': 'Результат',
     'Pay in full or in part': 'Оплата полностью или частично', 'How much do you pay now?': 'Сколько вы платите сейчас?',
@@ -55,11 +52,11 @@
     'Messages': 'Сообщения', 'Mark all as read': 'Отметить прочитанным', 'No messages yet.': 'Сообщений пока нет.',
     'Change password': 'Смена пароля', 'Current password': 'Текущий пароль', 'New password': 'Новый пароль', 'Password changed': 'Пароль изменён', 'Profile saved': 'Профиль сохранён',
     'attended': 'посетил(а)', 'no-show': 'не пришёл', 'booked': 'записан(а)', 'cancelled': 'отменено', 'class cancelled': 'занятие отменено', 'Attended': 'Посетил(а)', 'No-show': 'Не пришёл(а)', 'Cancelled': 'Отменено',
-    // trainers
+    
     'Our trainers': 'Наши тренеры', 'Trainer profiles before you book': 'Профили тренеров перед записью', 'Know who teaches before you book. Demo profiles for this prototype.': 'Узнайте, кто ведёт занятие, до записи. Демо-профили для прототипа.',
     'Show reviews': 'Показать отзывы', 'Hide reviews': 'Скрыть отзывы', 'No ratings yet': 'Оценок пока нет',
     'Nobody has rated this trainer yet. Attend a class and be the first.': 'Этого тренера ещё никто не оценил. Посетите занятие и будьте первым.',
-    // admin and manage
+    
     'Sessions': 'Занятия', 'Subscriptions': 'Абонементы', 'Unpaid members': 'Неоплаченные участники', 'Latest feedback': 'Последние отзывы', 'No feedback yet': 'Отзывов пока нет',
     'Show low ratings only': 'Только низкие оценки', 'Show all ratings': 'Показать все оценки', 'Average rating': 'Средняя оценка', 'Fill rate': 'Заполняемость',
     'Fill rate by time slot': 'Заполняемость по времени', 'By class': 'По занятиям', 'By trainer': 'По тренерам', 'Revenue, 30 days': 'Доход за 30 дней',
@@ -73,10 +70,10 @@
     'Finished sessions in the last 14 days. Target fill rate 70%. Demo data.': 'Завершённые занятия за 14 дней. Целевая заполняемость 70%. Демо-данные.',
     'No classes in the next 14 days': 'Нет занятий в ближайшие 14 дней', 'No finished classes in the last 14 days.': 'Нет завершённых занятий за 14 дней.', 'No members': 'Нет участников',
     'Nobody booked this class.': 'На это занятие никто не записан.', 'Only staff can open this page': 'Эту страницу могут открыть только сотрудники',
-    // titles
+    
     'Log in · FitZone Gym Booking': 'Вход · FitZone', 'Sign up · FitZone Gym Booking': 'Регистрация · FitZone', 'Sessions · FitZone Gym Booking': 'Занятия · FitZone',
     'Trainers · FitZone Gym Booking': 'Тренеры · FitZone', 'Profile · FitZone Gym Booking': 'Профиль · FitZone', 'Manager report · FitZone Gym Booking': 'Отчёт менеджера · FitZone', 'Schedule · FitZone Gym Booking': 'Расписание · FitZone',
-    // server errors
+    
     'Please log in': 'Пожалуйста, войдите', 'Invalid email or password': 'Неверная почта или пароль', 'Enter email and password': 'Введите почту и пароль',
     'This email is already registered': 'Эта почта уже зарегистрирована', 'Enter a valid email': 'Введите корректную почту', 'Enter your full name': 'Введите полное имя',
     'Enter a valid phone number': 'Введите корректный телефон', 'Choose a membership plan': 'Выберите абонемент', 'Current password is wrong': 'Текущий пароль неверный',
@@ -90,7 +87,7 @@
     'The start time must be in the future': 'Время начала должно быть в будущем', 'Unknown class, trainer or room': 'Неизвестное занятие, тренер или зал', 'Choose class, trainer and room': 'Выберите занятие, тренера и зал',
   };
 
-  // texts that contain numbers or names
+  
   const PATTERNS = [
     [/^(\d+) places left$/, (m) => m[1] + ' мест осталось'],
     [/^Almost full$/, () => 'Почти нет мест'],
@@ -149,13 +146,13 @@
     let busy = false;
     new MutationObserver((list) => {
       if (busy) return;
-      busy = true; // our own changes must not trigger another round
+      busy = true; 
       list.forEach((r) => { if (r.type === 'characterData') walk(r.target); r.addedNodes.forEach(walk); if (r.type === 'attributes') walk(r.target); });
       busy = false;
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  // small EN | RU switch for the top bar (called from app.js)
+  
   FZ.langSwitch = function () {
     const box = document.createElement('span');
     box.className = 'lang';

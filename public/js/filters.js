@@ -1,5 +1,4 @@
-// Search and filters for the class list. Owner: Aizere (Student 5).
-// Search: type a class, trainer or room. Filters: class, trainer, time of day, only free places.
+ 
 (function () {
   'use strict';
   const FZ = (window.FZ = window.FZ || {});
@@ -7,8 +6,7 @@
 
   const slotOf = (iso) => { const h = new Date(iso).getHours(); return h < 11 ? 'morning' : h < 16 ? 'day' : 'evening'; };
 
-  // boxA = #filters (search and class chips), boxB = #filters2 (trainer, time, free places)
-  // getAll() returns the sessions, onChange() redraws the list
+  
   function mount({ boxA, boxB, getAll, onChange }) {
     const state = { q: '', cls: 'All', trainer: 'All', time: 'All', free: false };
 
@@ -41,7 +39,7 @@
       boxB.append(tr, tm, el('label', { class: 'check', for: 'f-free' }, [cb, el('span', { text: 'Only classes with free places' })]));
     }
 
-    // true when the session passes the search and all filters
+    
     function match(s) {
       const q = state.q.trim().toLowerCase();
       if (q && !(s.class_name + ' ' + s.trainer + ' ' + s.room).toLowerCase().includes(q)) return false;
