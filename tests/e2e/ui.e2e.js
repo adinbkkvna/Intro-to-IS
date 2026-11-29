@@ -1,6 +1,3 @@
-// Browser tests with Playwright (real Chromium). Owner: Adina (Student 4, tester).
-// Run: npm run test:ui     (first time: npx playwright install chromium)
-// Needs the demo data: npm run db:setup && npm run db:seed
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
