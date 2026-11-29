@@ -1,5 +1,3 @@
-// Shared helpers for every page. Owner: Adina (Student 4, frontend).
-// Safe by design: text from the server is put into the page with textContent, never innerHTML.
 (function () {
   'use strict';
   const FZ = (window.FZ = window.FZ || {});
@@ -38,7 +36,7 @@
     box.className = 'msg ' + (kind || 'error');
   }
 
-  // dates follow the chosen language (set by i18n.js)
+
   const loc = () => (FZ.lang && FZ.lang() === 'ru' ? 'ru-RU' : undefined);
   const fmtTime = (iso) => new Date(iso).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
   const fmtDay = (iso) => new Date(iso).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
