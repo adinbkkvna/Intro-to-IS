@@ -1,5 +1,4 @@
-// Automated tests for the website. Owner: Naima (Student 1, backend tests and user flow).
-// Run:  npm test      (the database must be set up and seeded)
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop, client, raw, db, unique } = require('./helpers');
@@ -7,15 +6,15 @@ const { start, stop, client, raw, db, unique } = require('./helpers');
 const PASSWORD = 'Test12345';
 const run = unique();
 const email = (name) => `test-${name}-${run}@example.com`;
-let futureSession;      // a normal upcoming session
-let tinySession;        // a session with capacity 1, created for the "full" test
+let futureSession;      
+let tinySession;        
 
 test.before(async () => {
   await start();
   const s = await db.query(
     `SELECT session_id FROM sessions WHERE start_time > NOW() + INTERVAL '2 hours' ORDER BY start_time LIMIT 1`);
   futureSession = s.rows[0].session_id;
-  // capacity-1 session far in the future, so it cannot clash with the seeded sessions
+
   const t = await db.query(
     `INSERT INTO sessions (class_id, trainer_id, room_id, start_time, end_time, capacity)
      VALUES (1, 1, 1, NOW() + INTERVAL '200 days', NOW() + INTERVAL '200 days 1 hour', 1)
@@ -31,7 +30,7 @@ test.after(async () => {
   await stop();
 });
 
-// ---------- registration ----------
+
 test('T01 health check works', async () => {
   const r = await client().get('/api/health');
   assert.equal(r.status, 200);
@@ -71,7 +70,7 @@ test('T07 the password is stored as a bcrypt hash, not as text', async () => {
   assert.match(rows[0].password_hash, /^\$2[aby]\$/);
 });
 
-// ---------- login and authorization ----------
+
 test('T08 login with the right password sets an httpOnly cookie', async () => {
   const r = await client().post('/api/auth/login', { email: email('one'), password: PASSWORD });
   assert.equal(r.status, 200);
@@ -105,7 +104,7 @@ test('T12 protected pages need login', async () => {
 
 test('T13 a forged or broken token is rejected', async () => {
   assert.equal((await raw('/api/me', 'token=not-a-real-token')).status, 401);
-  // a token signed with the wrong secret
+
   const jwt = require('jsonwebtoken');
   const forged = jwt.sign({ sub: 1, role: 'admin' }, 'wrong-secret');
   assert.equal((await raw('/api/admin/report', `token=${forged}`)).status, 401);
@@ -134,7 +133,7 @@ test('T16 logout removes access', async () => {
   assert.equal((await c.get('/api/me')).status, 401);
 });
 
-// ---------- profile ----------
+
 test('T17 profile can be updated', async () => {
   const c = client();
   await c.post('/api/auth/login', { email: email('one'), password: PASSWORD });
@@ -157,7 +156,7 @@ test('T18 password change needs the current password and then works', async () =
   assert.equal(old.status, 401);
 });
 
-// ---------- bookings ----------
+
 test('T19 a member can book a session', async () => {
   const c = client();
   await c.post('/api/auth/register', { full_name: 'Booker', email: email('booker'), password: PASSWORD });
@@ -210,12 +209,12 @@ test('T24 one member cannot cancel the booking of another member', async () => {
   assert.equal((await other.del(`/api/bookings/${mine.booking_id}`)).status, 404);
 });
 
-// ---------- new in this version (survey-driven) ----------
+
 test('T25 cancelling is closed 2 hours before the class', async () => {
   const c = client();
   await c.post('/api/auth/login', { email: email('booker'), password: PASSWORD });
   const me = (await db.query('SELECT member_id FROM members WHERE email = $1', [email('booker')])).rows[0];
-  // own trainer and room, so the overlap trigger cannot clash with the seeded schedule
+
   const tr = (await db.query(`INSERT INTO trainers (full_name, speciality) VALUES ('Test Trainer', 'Test') RETURNING trainer_id`)).rows[0];
   const rm = (await db.query(`INSERT INTO rooms (name, capacity) VALUES ($1, 5) RETURNING room_id`, ['Test Room ' + run])).rows[0];
   const ss = (await db.query(
