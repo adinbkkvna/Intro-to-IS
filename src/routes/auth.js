@@ -1,4 +1,4 @@
-// Registration, login, logout. Backend: Aiman (Student 1). Password and token rules: Naima (Student 3).
+
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const db = require('../db');
@@ -7,7 +7,6 @@ const sec = require('../security');
 
 const router = express.Router();
 
-// Too many login attempts from one address are blocked for 15 minutes (slows password guessing).
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: config.loginRateLimit,
@@ -18,7 +17,7 @@ const loginLimiter = rateLimit({
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// POST /api/auth/register  { full_name, email, password, plan_id? }
+
 router.post('/register', async (req, res) => {
   const { full_name, email, password, plan_id } = req.body || {};
   const name = typeof full_name === 'string' ? full_name.trim() : '';
@@ -49,7 +48,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// POST /api/auth/login  { email, password }
+
 router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body || {};
   const mail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -61,7 +60,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     [mail]
   );
   const member = rows[0];
-  // Always compare a hash, even when the email is unknown: same time, same message.
+
   const ok = await sec.checkPassword(password, member ? member.password_hash : sec.DUMMY_HASH);
   if (!member || !ok) return res.status(401).json({ error: 'Invalid email or password' });
 
@@ -70,7 +69,7 @@ router.post('/login', loginLimiter, async (req, res) => {
   res.json({ member });
 });
 
-// POST /api/auth/logout
+
 router.post('/logout', (req, res) => {
   sec.clearLoginCookie(res);
   res.json({ ok: true });
