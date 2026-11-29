@@ -1,6 +1,3 @@
-// Fills the database with DEMO data: plans, classes, trainers, rooms, sessions (2 weeks back, 2 weeks ahead),
-// demo members and past bookings. Run after db:setup:  npm run db:seed
-// Demo logins:  admin@gym.local / Admin12345   and   member@gym.local / Member12345
 const db = require('../src/db');
 const { hashPassword } = require('../src/security');
 
@@ -32,14 +29,17 @@ const { hashPassword } = require('../src/security');
     [memberHash]
   );
 
-  // Membership dates and demo payments (a payment is only a demo record: no card data exists anywhere)
   await db.query(`UPDATE members SET valid_until = CURRENT_DATE + 20 WHERE role = 'member'`);
   await db.query(`
     INSERT INTO payments (member_id, amount, paid_at, method, plan_id)
     SELECT m.member_id, p.price, NOW() - (m.member_id % 25) * INTERVAL '1 day', 'demo_card', p.plan_id
     FROM members m JOIN membership_plans p ON p.plan_id = m.plan_id WHERE m.role = 'member'`);
 
-  // Sessions: 4 slots a day (07:00, 12:00, 18:00, 20:00; survey: 18:00 and 20:00 are the favourite times), Mon-Sat, from 14 days ago to 14 days ahead
+  await db.query(`UPDATE members SET valid_until = CURRENT_DATE - 3 WHERE role = 'member' AND email <> 'member@gym.local' AND member_id % 7 = 0`);
+  await db.query(`DELETE FROM payments WHERE member_id IN (SELECT member_id FROM members WHERE role = 'member' AND email <> 'member@gym.local' AND member_id % 7 = 3)`);
+  await db.query(`UPDATE members SET valid_until = CURRENT_DATE + 4 WHERE role = 'member' AND email <> 'member@gym.local' AND member_id % 7 = 3`);
+  await db.query(`UPDATE members SET auto_renew = TRUE WHERE role = 'member' AND member_id % 4 = 1`);
+
   await db.query(`
     INSERT INTO sessions (class_id, trainer_id, room_id, start_time, end_time, capacity)
     SELECT 1 + ((d + h_i) % 5 + 5) % 5, 1 + ((d + h_i) % 3 + 3) % 3, 1 + ((d + h_i) % 2 + 2) % 2,
@@ -50,7 +50,6 @@ const { hashPassword } = require('../src/security');
          (VALUES (7, 0), (12, 1), (18, 2), (20, 3)) AS t(h, h_i)
     WHERE EXTRACT(DOW FROM CURRENT_DATE + d) <> 0`);
 
-  // Past bookings so the manager report has data (same pattern as the SIS 9 demo: 07:00 weak, 18:00 full)
   await db.query(`
     DO $$
     DECLARE s RECORD; m RECORD; v INT; target INT; n INT;
@@ -74,6 +73,16 @@ const { hashPassword } = require('../src/security');
         END LOOP;
       END LOOP;
     END $$;`);
+
+  await db.query(`
+    INSERT INTO reviews (member_id, session_id, trainer_id, rating, comment, created_at)
+    SELECT b.member_id, b.session_id, s.trainer_id,
+           (ARRAY[3,4,4,5,5,5,2,4])[1 + ('x' || substr(md5(b.booking_id::text), 1, 4))::bit(16)::int % 8],
+           (ARRAY['Great energy, will come again', 'Clear explanations', NULL, 'Very good class', NULL, 'A bit crowded, but fun', 'Loved the music', NULL])[1 + ('x' || substr(md5(b.booking_id::text || 'c'), 1, 4))::bit(16)::int % 8],
+           s.end_time + INTERVAL '1 hour'
+    FROM bookings b JOIN sessions s ON s.session_id = b.session_id JOIN members m ON m.member_id = b.member_id
+    WHERE b.status = 'attended' AND m.email <> 'member@gym.local'
+      AND ('x' || substr(md5(b.booking_id::text || 'r'), 1, 4))::bit(16)::int % 4 = 0`);
 
   console.log('Demo data created. Log in with admin@gym.local / Admin12345');
   await db.pool.end();
