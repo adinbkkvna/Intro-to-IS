@@ -1,12 +1,11 @@
-// Security helpers. Owner: Naima (Student 3).
-// Passwords: hashed with bcrypt (salted, slow on purpose). Login: signed token in an httpOnly cookie.
+
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('./config');
 
 const COOKIE_NAME = 'token';
 
-// Password policy: at least 8 characters, with a letter and a digit.
+
 function passwordProblem(password) {
   if (typeof password !== 'string') return 'Password is required';
   if (password.length < 8) return 'Password must have at least 8 characters';
@@ -24,8 +23,7 @@ function checkPassword(password, hash) {
   return bcrypt.compare(password, hash);
 }
 
-// A fixed hash used when the email does not exist, so the response time is the same
-// and an attacker cannot learn which emails are registered.
+
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password-1', 4);
 
 function signToken(member) {
@@ -36,9 +34,9 @@ function signToken(member) {
 
 function setLoginCookie(res, member) {
   res.cookie(COOKIE_NAME, signToken(member), {
-    httpOnly: true,            // JavaScript in the page cannot read it (protects against XSS theft)
-    sameSite: 'strict',        // not sent from other sites (protects against CSRF)
-    secure: config.isProd,     // HTTPS only in production
+    httpOnly: true,          
+    sameSite: 'strict',       
+    secure: config.isProd,    
     maxAge: config.tokenHours * 3600 * 1000,
   });
 }
