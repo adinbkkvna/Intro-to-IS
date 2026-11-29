@@ -1,9 +1,4 @@
-# FitZone: Gym Booking System (team cutefairy)
-
-Black and red theme. The first page is the login page. Features chosen from our student survey (docs/survey-results.md): trainer profiles, class filter, evening classes, 2-hour cancel rule.
-
-Website where members register, log in, book and cancel gym sessions, and managers see a fill-rate report.
-Course: Introduction to Information Systems, KBTU.
+# FitZone: Gym Booking System
 
 ## Team and ownership
 | Promised feature | Owner | Main files |
@@ -16,20 +11,6 @@ Course: Introduction to Information Systems, KBTU.
 
 Full list of files per person and git commands: `docs/GITHUB_ROLES.md`.
 
-## Run it (Windows / Mac)
-1. Install Node.js 20+ (nodejs.org) and PostgreSQL + pgAdmin 4.
-2. In pgAdmin create an empty database named `gym_site`.
-3. In the project folder: copy `.env.example` to `.env`, then put your Postgres password into `DATABASE_URL` and any long random text into `JWT_SECRET`.
-4. Commands:
-```
-npm install
-npm run db:setup     # creates tables (deletes old data!)
-npm run db:seed      # demo data
-npm start            # open http://localhost:3000
-npm test             # 87 automated tests (backend, Weeks 12-14, frontend)
-npm run test:ui      # 13 browser tests (first: npx playwright install chromium)
-npm run test:report  # writes docs/TEST_REPORT.md
-```
 Demo accounts (demo only, never use in production): `member@gym.local / Member12345`, `admin@gym.local / Admin12345`.
 
 ## API
@@ -55,19 +36,3 @@ Demo accounts (demo only, never use in production): `member@gym.local / Member12
 | POST | /api/admin/sessions, /api/admin/sessions/:id/cancel | staff / admin |
 | PATCH | /api/admin/bookings/:id (attended / no_show) | staff / admin |
 
-## Week 12 update
-
-Schema changed. If you already have a database run again:
-
-```
-npm install
-npm run db:setup   # erases old data
-npm run db:seed
-npm test
-```
-
-See docs/WEEK12.md, docs/CANCEL_POLICY.md and docs/TEST_REPORT.md.
-
-## Week 13 update
-
-Schema changed again (table `reviews`, column `members.auto_renew`). Run `npm run db:setup` and `npm run db:seed` once more. See docs/WEEK13.md.
