@@ -1,14 +1,11 @@
-// Frontend logic for all pages. Owner: Adina (Student 4).
-// Safe by design: text from the server is put into the page with textContent, never innerHTML.
 (function () {
   'use strict';
 
-  // ---------- helpers (shared code lives in common.js, rating.js, payments.js, filters.js, i18n.js) ----------
   const FZ = window.FZ;
   const { api, el, showMsg, fmtTime, fmtDay, fmtDateTime } = FZ;
   const { stars } = FZ.rating;
 
-  // ---------- top bar ----------
+
   async function renderNav() {
     const nav = document.getElementById('nav');
     if (!nav) return null;
@@ -44,7 +41,7 @@
     return me;
   }
 
-  // ---------- pages ----------
+
   const pages = {
     async register(me) {
       if (me) { location.href = '/sessions.html'; return; }
@@ -177,7 +174,6 @@
       }
       fill((await api('/me')).member);
 
-      // ----- level, points, streak, badges (gamification) -----
       async function loadStats() {
         const s = (await api('/me/stats')).stats;
         document.getElementById('level').textContent = s.level;
@@ -197,11 +193,11 @@
         document.getElementById('rules').textContent = '+' + s.rules.attended + ' points for every attended class, ' + s.rules.no_show + ' for a no-show.';
       }
 
-      // ----- payments (demo): see payments.js -----
+    
       const pay = FZ.payments.mount({ plans, onChange: async () => { fill((await api('/me')).member); await loadNotes(); } });
       const loadPayments = pay.reload;
 
-      // ----- notifications -----
+      
       async function loadNotes() {
         const { notifications, unread } = await api('/me/notifications');
         const box = document.getElementById('notes');
@@ -214,7 +210,7 @@
       }
       document.getElementById('read-all').addEventListener('click', async () => { await api('/me/notifications/read', 'POST', {}); await loadNotes(); });
 
-      // ----- details and password -----
+      
       document.getElementById('form').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         try {
@@ -239,7 +235,6 @@
         } catch (e) { showMsg('pw-msg', e.message); }
       });
 
-      // ----- bookings: upcoming (with cancel and waiting lists) and history -----
       async function loadBookings() {
         const [{ bookings }, { waitlist }] = await Promise.all([api('/me/bookings'), api('/me/waitlist')]);
         const up = document.getElementById('upcoming');
@@ -335,7 +330,7 @@
       const line = el('div', { class: 'target-line', style: 'bottom:' + (Math.round(r.target_fill_pct * 1.9) + 32) + 'px' }, [el('span', { text: 'Target ' + r.target_fill_pct + '%' })]);
       bars.appendChild(line);
 
-      // fill rate by class and by trainer: a table with a small bar in each row
+    
       function rank(id, list) {
         const body = document.getElementById(id);
         body.replaceChildren();
@@ -355,7 +350,7 @@
       r.revenue.by_plan.forEach((p) => rev.appendChild(el('tr', {}, [el('td', { text: p.plan }), el('td', { text: String(p.payments) }), el('td', { text: '$' + Math.round(p.amount) })])));
       if (r.revenue.by_plan.length === 0) rev.appendChild(el('tr', {}, [el('td', { text: 'No payments yet', colspan: '3' })]));
 
-      // subscriptions: who paid and who did not
+   
       const filterBox = document.getElementById('sub-filter');
       async function loadMembers(status) {
         const { members } = await api('/admin/members' + (status ? '?status=' + status : ''));
@@ -375,7 +370,7 @@
       });
       await loadMembers('unpaid');
 
-      // latest feedback
+      
       let lowOnly = false;
       async function loadFeedback() {
         const { reviews } = await api('/admin/reviews' + (lowOnly ? '?low=1' : ''));
@@ -399,7 +394,6 @@
       ])));
     },
 
-    // Schedule management for staff and admin: new class, cancel a class, mark attendance.
     async manage(me) {
       if (!me) { location.href = '/'; return; }
       if (me.role !== 'staff' && me.role !== 'admin') { document.getElementById('manage').replaceChildren(el('p', { class: 'msg error', text: 'Only staff can open this page' })); return; }
