@@ -20,3 +20,9 @@ Known limits (to say honestly): no email verification, no password reset yet, no
 - Payments are a demo: the server reads only `plan_id`. There are no card columns in the database (tested, T38) and no card fields in the pages (tested, F12).
 - Staff-only actions (create or cancel class, attendance) check the role in the database on every request (T33).
 - Cancel and attendance rules are enforced on the server, not only in the buttons.
+
+## Week 13 notes
+
+- Ratings: the server checks that the booking is `attended` and that the rating is an integer from 1 to 5. A member cannot rate for someone else (the member id comes from the login token).
+- Reviews do not expose member ids or names (T43).
+- Manager endpoints for members and feedback are staff/admin only (T56, T57).
