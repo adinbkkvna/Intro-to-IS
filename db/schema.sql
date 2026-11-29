@@ -1,11 +1,5 @@
--- ============================================================
--- Gym Booking System: database schema for the website
--- Owner: Tomiris (Student 2). PostgreSQL.
--- Run with:  npm run db:setup   (or paste into pgAdmin Query Tool)
--- It is the Task 9 database + login columns on members + views.
--- ============================================================
-
 DROP VIEW  IF EXISTS v_session_fill CASCADE;
+DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS waitlist CASCADE;
 DROP TABLE IF EXISTS bookings CASCADE;
@@ -24,7 +18,6 @@ CREATE TABLE membership_plans (
     duration_days  INT          NOT NULL CHECK (duration_days > 0)
 );
 
--- members = the users of the website (login columns added for Week 11)
 CREATE TABLE members (
     member_id      SERIAL PRIMARY KEY,
     full_name      VARCHAR(100) NOT NULL,
@@ -38,6 +31,7 @@ CREATE TABLE members (
                    CHECK (status IN ('active', 'inactive')),
     join_date      DATE NOT NULL DEFAULT CURRENT_DATE,
     valid_until    DATE NOT NULL DEFAULT CURRENT_DATE + 7,   -- membership paid until (new members get a 7-day trial)
+    auto_renew     BOOLEAN NOT NULL DEFAULT FALSE,           -- subscription renews itself when it ends (demo payment)
     created_at     TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
@@ -111,6 +105,19 @@ CREATE TABLE notifications (
     created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
     read_at     TIMESTAMP
 );
+-- Feedback and rating (Week 13): only for classes the member attended. One review per member per class.
+CREATE TABLE reviews (
+    review_id   SERIAL PRIMARY KEY,
+    member_id   INT NOT NULL REFERENCES members(member_id),
+    session_id  INT NOT NULL REFERENCES sessions(session_id),
+    trainer_id  INT NOT NULL REFERENCES trainers(trainer_id),
+    rating      SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment     VARCHAR(300),
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (member_id, session_id)
+);
+CREATE INDEX idx_reviews_trainer ON reviews (trainer_id);
+
 CREATE INDEX idx_notifications_member ON notifications (member_id, created_at DESC);
 CREATE INDEX idx_sessions_start ON sessions (start_time);
 CREATE INDEX idx_bookings_session ON bookings (session_id);
