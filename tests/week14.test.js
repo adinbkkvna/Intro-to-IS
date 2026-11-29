@@ -1,5 +1,4 @@
-// Week 14 tests: partial payment and the whole member user flow from sign-up to rating.
-// Owner: Naima (Student 1, backend tests and user flow). Run: npm test
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop, client, db, unique } = require('./helpers');
@@ -35,7 +34,7 @@ test.after(async () => {
   await stop();
 });
 
-// ---------- partial payment ----------
+
 test('T58 a half payment adds half of the days and is saved with the real amount', async () => {
   const m = await newMember('a58');
   const plan = (await db.query('SELECT plan_id, price, duration_days FROM membership_plans WHERE plan_id = 2')).rows[0];
@@ -62,7 +61,7 @@ test('T60 too small, too big and wrong amounts are refused', async () => {
     const st = (await m.c.post('/api/payments', { plan_id: 1, amount: bad })).status;
     assert.equal(st, 400, String(bad));
   }
-  assert.equal((await m.c.post('/api/payments', { plan_id: 1, amount: 6.25 })).status, 201);     // exactly 25%
+  assert.equal((await m.c.post('/api/payments', { plan_id: 1, amount: 6.25 })).status, 201);   
   assert.equal((await db.query('SELECT COUNT(*)::int AS n FROM payments WHERE member_id = $1', [m.id])).rows[0].n, 1);
 });
 
@@ -87,13 +86,12 @@ test('T62 an unpaid member who pays only a part can book again', async () => {
   assert.equal((await m.c.post('/api/bookings', { session_id: s })).status, 201);
 });
 
-// ---------- the whole member flow ----------
 test('T63 user flow: sign up, trial, book, cancel, book again, pay, attend, rate, points, profile', async () => {
   const m = await newMember('a63');
   const mgr = client();
   assert.equal((await mgr.post('/api/auth/login', { email: 'admin@gym.local', password: 'Admin12345' })).status, 200);
 
-  // 1. sign up gives a trial and the class list is open
+
   assert.equal((await m.c.get('/api/me')).data.member.subscription_status, 'trial');
   const { rows: sr } = await db.query(
     `INSERT INTO sessions (class_id, trainer_id, room_id, start_time, end_time, capacity)
@@ -101,23 +99,23 @@ test('T63 user flow: sign up, trial, book, cancel, book again, pay, attend, rate
   const sid = sr[0].session_id;
   assert.ok((await m.c.get('/api/sessions')).data.sessions.some((s) => s.session_id === sid));
 
-  // 2. book, cancel, book again
+
   assert.equal((await m.c.post('/api/bookings', { session_id: sid })).status, 201);
   let mine = (await m.c.get('/api/me/bookings')).data.bookings.find((b) => b.session_id === sid);
   assert.equal((await m.c.del(`/api/bookings/${mine.booking_id}`)).status, 200);
   assert.equal((await m.c.post('/api/bookings', { session_id: sid })).status, 201);
   mine = (await m.c.get('/api/me/bookings')).data.bookings.find((b) => b.session_id === sid && b.status === 'booked');
 
-  // 3. pay a part of the price
+
   assert.equal((await m.c.post('/api/payments', { plan_id: 1, amount: 10 })).status, 201);
   assert.equal((await m.c.get('/api/me')).data.member.subscription_status, 'paid');
 
-  // 4. the class takes place: rating is closed until the manager marks attendance
+ 
   await db.query(`UPDATE sessions SET start_time = NOW() - INTERVAL '3 hours', end_time = NOW() - INTERVAL '2 hours' WHERE session_id = $1`, [sid]);
   assert.equal((await m.c.post('/api/reviews', { session_id: sid, rating: 5 })).status, 403);
   assert.equal((await mgr.patch(`/api/admin/bookings/${mine.booking_id}`, { status: 'attended' })).status, 200);
 
-  // 5. now the member can rate, points grow, the profile shows the rating
+ 
   assert.equal((await m.c.post('/api/reviews', { session_id: sid, rating: 5, comment: 'Flow test' })).status, 201);
   const stats = (await m.c.get('/api/me/stats')).data.stats;
   assert.equal(stats.attended, 1);
@@ -128,7 +126,6 @@ test('T63 user flow: sign up, trial, book, cancel, book again, pay, attend, rate
   const t = (await m.c.get('/api/trainers')).data.trainers.find((x) => x.trainer_id === trainerId);
   assert.equal(t.avg_rating, 5);
 
-  // 6. the manager sees the rating in the report
   const rep = (await mgr.get('/api/admin/report')).data;
   assert.ok(rep.ratings.n >= 1);
 });
