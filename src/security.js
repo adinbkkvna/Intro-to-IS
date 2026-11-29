@@ -23,7 +23,6 @@ function checkPassword(password, hash) {
   return bcrypt.compare(password, hash);
 }
 
-/
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password-1', 4);
 
 function signToken(member) {
