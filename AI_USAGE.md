@@ -1,0 +1,47 @@
+# AI usage
+
+## Tool
+Only one AI tool was used in this project: **Claude** (by Anthropic). No other AI tools were used.
+
+## What we used it for
+| Area | What Claude did |
+|---|---|
+| Website code | Wrote the first versions of the backend (Express, PostgreSQL), the frontend pages, the database schema and the demo data script |
+| Tests | Wrote the automated tests (backend, frontend, browser) and the test report script |
+| Features | Helped build waiting list, points and badges, ratings, partial payment, search and filters, English and Russian |
+| Documents | Helped draft the README, the documents in `docs/`, the diagrams and this file |
+| Presentation | Helped structure the pre-defense slides and speaker notes |
+| Study and Git help | Explained Git and deployment errors (for example a broken merge and failed Render deploys) and prepared study notes for the pre-defense questions; we answer the questions orally in our own words |
+
+## What we checked or changed
+- We ran all tests ourselves: 97 automated tests and 18 browser tests pass.
+- We found and fixed a problem Claude helped us diagnose: files broken by manual edits (a missing `require`, a stray character in `security.js`, missing service files) made the site fail to start; we restored them and the tests passed again.
+- Demo passwords were removed from the code. They are now set in `.env`, which is not in the repository.
+- Facts about competitors and our survey numbers were checked against the sources listed in `docs/COMPETITORS_SWOT.md` and `docs/survey-results.md`; claims we could not verify were marked as such.
+- Each team member reviewed and edited the parts they own (see `docs/GITHUB_ROLES.md`) and committed from their own GitHub account.
+
+## Rules we followed
+No passwords or API keys are in the repository. `.env` is in `.gitignore`.
+
+## Per member
+Each member adds a short section about their own part: what Claude helped with, and what you checked or changed yourself. Write only what is true.
+
+### Aiman (olzhaib)
+- Claude helped with: the admin API to edit and delete classes (`PATCH` and `DELETE /api/admin/sessions/:id`), the aim and objectives document, this file.
+- I checked or changed: [FILL IN]
+
+### Adina (adinbkkvna)
+- Claude helped with: the Edit and Delete buttons on the manage page, browser tests.
+- I checked or changed: [FILL IN]
+
+### Naima (naimagumar)
+- Claude helped with: tests for admin edit and delete, the use-case diagram, competitors and SWOT.
+- I checked or changed: [FILL IN]
+
+### Tomiris (02est)
+- Claude helped with: the `seed/` folder with demo data, the ER diagram.
+- I checked or changed: [FILL IN]
+
+### Aizere (Aizere21)
+- Claude helped with: search for trainers and members, Russian texts for the new features, the README.
+- I checked or changed: [FILL IN]
