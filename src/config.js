@@ -9,7 +9,7 @@ if (!process.env.JWT_SECRET && isProd) {
 
 module.exports = {
   port: Number(process.env.PORT || 3000),
-  databaseUrl: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/gym_site',
+  databaseUrl: process.env.DATABASE_URL || 'postgresql://localhost:5432/gym_site',
   // Secret used to sign login tokens. Use a long random string in .env, never commit it.
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
   isProd,
