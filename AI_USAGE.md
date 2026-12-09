@@ -42,8 +42,9 @@ Each member adds a short section about their own part: what Claude helped with, 
 - **I checked or changed:** I worked on backend testing, reviewed and adapted AI suggestions to our project requirements, checked system functionality, verified test results, and refined the use-case diagram, competitor analysis, and SWOT analysis.
 
 ### Tomiris (02est)
-- Claude helped with: the `seed/` folder with demo data, the ER diagram.
-- I checked or changed: [FILL IN]
+- **Claude helped with:** creating the `seed/` folder and preparing demo data for the database, configuring the database connection in `src/config.js`, updating `.env.example` and `package.json`, and creating the ER diagram documentation. Claude also helped organize the database structure and prepare the project files.
+
+- **I checked or changed:** I reviewed the files assigned to me, checked the database configuration and seed files, verified the Git settings and commit information, and synchronized my local repository with the latest version on GitHub. I also checked that the required files were included in the project and that the repository had no uncommitted changes.
 
 ### Aizere (Aizere21)
 - Claude helped with: search for trainers and members, Russian texts for the new features, the README.
