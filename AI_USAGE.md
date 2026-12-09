@@ -36,8 +36,10 @@ Each member adds a short section about their own part: what Claude helped with, 
 - I checked or changed: I tested  Edit and Delete in the browser: Edit fills the form, Delete asks for a second click, and a class with bookings is not deleted. I also restored the files that broke the Render deploy, checked my frontend tests and described in my report what each one does and ran "npm test" before pushing.
 
 ### Naima (naimagumar)
-- Claude helped with: tests for admin edit and delete, the use-case diagram, competitors and SWOT.
-- I checked or changed: [FILL IN]
+
+
+- **Claude helped with:** complex testing scenarios, debugging, authorization and access control, edge cases in admin edit and delete operations, and improving the structure of project documentation.
+- **I checked or changed:** I worked on backend testing, reviewed and adapted AI suggestions to our project requirements, checked system functionality, verified test results, and refined the use-case diagram, competitor analysis, and SWOT analysis.
 
 ### Tomiris (02est)
 - Claude helped with: the `seed/` folder with demo data, the ER diagram.
