@@ -5,6 +5,7 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const { notify } = require('../services/waitlist');
 const { STATUS_SQL } = require('../services/subscription');
 
+
 const router = express.Router();
 router.use(requireAuth, requireRole('staff', 'admin'));
 
