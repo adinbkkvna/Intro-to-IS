@@ -29,7 +29,8 @@
         <div><label for="duration">Minutes</label><input id="duration" type="number" min="30" max="180" value="60" required></div>
         <div><label for="capacity">Places</label><input id="capacity" type="number" min="1" max="100" value="15" required></div>
       </div>
-      <button class="btn" type="submit" style="margin-top:22px">Create class</button>
+      <button class="btn" type="submit" id="save-btn" style="margin-top:22px">Create class</button>
+      <button class="btn secondary" type="button" id="cancel-edit" style="margin-top:22px" hidden>Stop editing</button>
       <div id="msg" class="msg"></div>
     </form>
   </div>

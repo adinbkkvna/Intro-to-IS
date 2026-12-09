@@ -408,15 +408,35 @@
       const pad = (n) => String(n).padStart(2, '0');
       start.value = tomorrow.getFullYear() + '-' + pad(tomorrow.getMonth() + 1) + '-' + pad(tomorrow.getDate()) + 'T18:00';
 
+      // edit mode: the same form is used to change a class that is not started yet
+      let editing = null;
+      const saveBtn = document.getElementById('save-btn');
+      const stopBtn = document.getElementById('cancel-edit');
+      function stopEditing() {
+        editing = null; saveBtn.textContent = 'Create class'; stopBtn.hidden = true;
+      }
+      stopBtn.addEventListener('click', stopEditing);
+      function startEditing(s) {
+        editing = s.session_id; saveBtn.textContent = 'Save changes'; stopBtn.hidden = false;
+        document.getElementById('class_id').value = s.class_id; document.getElementById('trainer_id').value = s.trainer_id;
+        document.getElementById('room_id').value = s.room_id; document.getElementById('duration').value = s.minutes;
+        document.getElementById('capacity').value = s.capacity;
+        const d = new Date(s.start_time);
+        start.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        showMsg('msg', 'Editing ' + s.class_name + '. Change the fields and press Save changes.', 'ok');
+        document.getElementById('form').scrollIntoView({ behavior: 'smooth' });
+      }
+
       document.getElementById('form').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         try {
-          await api('/admin/sessions', 'POST', {
+          const payload = {
             class_id: Number(document.getElementById('class_id').value), trainer_id: Number(document.getElementById('trainer_id').value),
             room_id: Number(document.getElementById('room_id').value), start_time: start.value,
             duration_min: Number(document.getElementById('duration').value), capacity: Number(document.getElementById('capacity').value),
-          });
-          showMsg('msg', 'Class created', 'ok');
+          };
+          if (editing) { await api('/admin/sessions/' + editing, 'PATCH', payload); stopEditing(); showMsg('msg', 'Class updated. Booked members were told about the change.', 'ok'); }
+          else { await api('/admin/sessions', 'POST', payload); showMsg('msg', 'Class created', 'ok'); }
           await loadUpcoming();
         } catch (e) { showMsg('msg', e.message); }
       });
@@ -437,9 +457,20 @@
             } catch (e) { showMsg('list-msg', e.message); }
             await loadUpcoming();
           });
+          const editBtn = el('button', { class: 'btn small secondary', type: 'button', text: 'Edit' });
+          editBtn.addEventListener('click', () => startEditing(s));
+          // delete asks for a second click; the server refuses if the class has bookings
+          const delBtn = el('button', { class: 'btn small danger', type: 'button', text: 'Delete' });
+          let delArmed = false;
+          delBtn.addEventListener('click', async () => {
+            if (!delArmed) { delArmed = true; delBtn.textContent = 'Click again to delete'; setTimeout(() => { delArmed = false; delBtn.textContent = 'Delete'; }, 4000); return; }
+            try { await api('/admin/sessions/' + s.session_id, 'DELETE'); showMsg('list-msg', 'Class deleted.', 'ok'); }
+            catch (e) { showMsg('list-msg', e.message); }
+            await loadUpcoming();
+          });
           body.appendChild(el('tr', {}, [
             el('td', { text: s.class_name + ' · ' + fmtDateTime(s.start_time) }), el('td', { text: s.trainer + ' · ' + s.room }),
-            el('td', { text: s.booked + ' / ' + s.capacity }), el('td', { text: String(s.waiting) }), el('td', {}, [btn]),
+            el('td', { text: s.booked + ' / ' + s.capacity }), el('td', { text: String(s.waiting) }), el('td', {}, [btn, ...(s.is_cancelled ? [] : [editBtn, delBtn])]),
           ]));
         });
         if (!sessions.length) body.appendChild(el('tr', {}, [el('td', { text: 'No classes in the next 14 days', colspan: '5' })]));
