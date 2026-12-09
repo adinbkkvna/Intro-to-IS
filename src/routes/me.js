@@ -35,6 +35,7 @@ router.patch('/', async (req, res) => {
     return res.status(400).json({ error: 'Enter a valid phone number' });
   }
   if (plan_id !== undefined) {
+    if (!Number.isInteger(plan_id)) return res.status(400).json({ error: 'Choose a membership plan' });
     const plan = await db.query('SELECT 1 FROM membership_plans WHERE plan_id = $1', [plan_id]);
     if (plan.rows.length === 0) return res.status(400).json({ error: 'Choose a membership plan' });
   }
