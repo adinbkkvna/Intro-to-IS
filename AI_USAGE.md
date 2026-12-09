@@ -32,8 +32,8 @@ Each member adds a short section about their own part: what Claude helped with, 
 - I checked or changed: I tested the new endpoints manually: logged in as admin and edited a class; tried to delete a class with bookings and got a refusal; logged in as a member and was denied access (so regular member should not modify or delete sessions.). I read `src/routes/reviews.js` and `public/js/rating.js` and checked that a review is only accepted for classes the member attended.
 
 ### Adina (adinbkkvna)
-- Claude helped with: the Edit and Delete buttons on the manage page, browser tests.
-- I checked or changed: [FILL IN]
+- Claude helped with: the Edit and Delete buttons on the manage page, browser tests, fixing Git and Render deploy errors.
+- I checked or changed: I tested  Edit and Delete in the browser: Edit fills the form, Delete asks for a second click, and a class with bookings is not deleted. I also restored the files that broke the Render deploy, checked my frontend tests and described in my report what each one does and ran "npm test" before pushing.
 
 ### Naima (naimagumar)
 - Claude helped with: tests for admin edit and delete, the use-case diagram, competitors and SWOT.
