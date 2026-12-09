@@ -1,5 +1,6 @@
 # AI usage
 
+
 ## Tool
 Only one AI tool was used in this project: **Claude** (by Anthropic). No other AI tools were used.
 
