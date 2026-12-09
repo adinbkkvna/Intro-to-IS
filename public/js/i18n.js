@@ -85,10 +85,31 @@
     'Comment is too long (300 characters at most)': 'Комментарий слишком длинный (не более 300 символов)', 'You do not have permission for this': 'У вас нет прав на это действие',
     'Too many attempts. Try again in 15 minutes': 'Слишком много попыток. Повторите через 15 минут', 'Amount must be a number with at most 2 decimals': 'Сумма должна быть числом не более чем с 2 знаками после запятой',
     'The start time must be in the future': 'Время начала должно быть в будущем', 'Unknown class, trainer or room': 'Неизвестное занятие, тренер или зал', 'Choose class, trainer and room': 'Выберите занятие, тренера и зал',
+    // new in week 15: edit and delete classes, search
+    'Edit': 'Изменить',
+    'Delete': 'Удалить',
+    'Click again to delete': 'Нажмите ещё раз, чтобы удалить',
+    'Stop editing': 'Закончить изменение',
+    'Class deleted.': 'Занятие удалено.',
+    'Class updated. Booked members were told about the change.': 'Занятие изменено. Записанные участники получили уведомление.',
+    'Search members by name, plan or status': 'Поиск участников: имя, тариф или статус',
+    'Search trainers by name or speciality': 'Поиск тренеров: имя или специальность',
+    'Search members': 'Поиск участников',
+    'Search trainers': 'Поиск тренеров',
+    'This class has bookings. Cancel it instead of deleting it': 'На это занятие есть записи. Отмените его вместо удаления',
+    'Invalid session': 'Неверное занятие',
+    'Invalid capacity': 'Неверное число мест',
+    'Invalid duration min': 'Неверная длительность',
+    'Invalid class id': 'Неверное занятие',
+    'Invalid trainer id': 'Неверный тренер',
+    'Invalid room id': 'Неверный зал',
   };
 
   
   const PATTERNS = [
+    [/^Editing (.+)\. Change the fields and press Save changes\.$/, (m) => 'Изменение: ' + m[1] + '. Поменяйте поля и нажмите «Сохранить».'],
+    [/^Capacity cannot be lower than the (\d+) places already booked$/, (m) => 'Мест не может быть меньше, чем уже записано: ' + m[1]],
+    [/^Your class was changed by the gym\. Now: (.+)\.$/, (m) => 'Зал изменил ваше занятие. Теперь: ' + m[1] + '.'],
     [/^(\d+) places left$/, (m) => m[1] + ' мест осталось'],
     [/^Almost full$/, () => 'Почти нет мест'],
     [/^Full · (\d+) waiting$/, (m) => 'Мест нет · ждут ' + m[1]],

@@ -53,5 +53,37 @@
     return { draw, match };
   }
 
-  FZ.filters = { mount, slotOf };
+  // Search box above a list that app.js draws later (members table, trainer cards).
+  // The list is redrawn by app.js, so a MutationObserver applies the search again after every redraw.
+  function listSearch({ list, placeholder, itemSelector, label }) {
+    if (!list) return;
+    const input = el('input', { type: 'search', class: 'list-search', placeholder, 'aria-label': label, maxlength: '50' });
+    const anchor = list.tagName === 'TBODY' ? list.closest('table') : list;
+    anchor.parentNode.insertBefore(input, anchor);
+    let busy = false;
+    function apply() {
+      if (busy) return;
+      busy = true;
+      const q = input.value.trim().toLowerCase();
+      list.querySelectorAll(itemSelector).forEach((item) => {
+        const hide = q && !item.textContent.toLowerCase().includes(q);
+        item.style.display = hide ? 'none' : '';
+      });
+      busy = false;
+    }
+    input.addEventListener('input', apply);
+    new MutationObserver(apply).observe(list, { childList: true });
+    apply();
+  }
+
+  // starts by itself on the pages that have these lists
+  function init() {
+    listSearch({ list: document.getElementById('members'), placeholder: 'Search members by name, plan or status', itemSelector: 'tr', label: 'Search members' });
+    if (document.body.dataset.page === 'trainers') {
+      listSearch({ list: document.getElementById('list'), placeholder: 'Search trainers by name or speciality', itemSelector: '.card', label: 'Search trainers' });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  FZ.filters = { mount, slotOf, listSearch };
 })();
