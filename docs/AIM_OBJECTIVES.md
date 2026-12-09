@@ -1,5 +1,6 @@
 # Aim and objectives
 
+
 ## Aim
 Build a simple booking website for one campus gym, so that students see free places live, book and cancel without calling, and the manager sees which classes stay empty.
 
