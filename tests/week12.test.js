@@ -1,7 +1,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, client, db, unique } = require('./helpers');
+const { start, stop, client, db, unique, DEMO_ADMIN_PASSWORD } = require('./helpers');
 const { streaks } = require('../src/services/gamification');
 
 const PASSWORD = 'Test12345';
@@ -30,7 +30,7 @@ async function newMember(name) {
 }
 async function staff() {
   const c = client();
-  assert.equal((await c.post('/api/auth/login', { email: 'admin@gym.local', password: 'Admin12345' })).status, 200);
+  assert.equal((await c.post('/api/auth/login', { email: 'admin@gym.local', password: DEMO_ADMIN_PASSWORD })).status, 200);
   return c;
 }
 

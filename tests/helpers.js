@@ -1,3 +1,4 @@
+require('dotenv').config();
 
 process.env.BCRYPT_COST = process.env.BCRYPT_COST || '4';        
 process.env.LOGIN_RATE_LIMIT = process.env.LOGIN_RATE_LIMIT || '1000';
@@ -49,4 +50,8 @@ async function raw(path, cookie) {
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 
 const port = () => server.address().port;
-module.exports = { start, stop, client, raw, db, unique, port };
+// Demo passwords come from .env (see .env.example), they are not stored in the code.
+const DEMO_MEMBER_PASSWORD = process.env.DEMO_MEMBER_PASSWORD;
+const DEMO_ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD;
+
+module.exports = { start, stop, client, raw, db, unique, port, DEMO_MEMBER_PASSWORD, DEMO_ADMIN_PASSWORD };

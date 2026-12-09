@@ -1,7 +1,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, client, db, unique } = require('./helpers');
+const { start, stop, client, db, unique, DEMO_ADMIN_PASSWORD } = require('./helpers');
 
 const PASSWORD = 'Test12345';
 const run = unique();
@@ -27,7 +27,7 @@ const bookingStatus = (memberId, sessionId, status) => db.query(
   `INSERT INTO bookings (member_id, session_id, status) VALUES ($1, $2, $3)`, [memberId, sessionId, status]);
 async function staff() {
   const c = client();
-  assert.equal((await c.post('/api/auth/login', { email: 'admin@gym.local', password: 'Admin12345' })).status, 200);
+  assert.equal((await c.post('/api/auth/login', { email: 'admin@gym.local', password: DEMO_ADMIN_PASSWORD })).status, 200);
   return c;
 }
 

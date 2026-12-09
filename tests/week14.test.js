@@ -1,7 +1,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, client, db, unique } = require('./helpers');
+const { start, stop, client, db, unique, DEMO_ADMIN_PASSWORD } = require('./helpers');
 
 const run = unique();
 const email = (n) => `w14-${n}-${run}@example.com`;
@@ -89,7 +89,7 @@ test('T62 an unpaid member who pays only a part can book again', async () => {
 test('T63 user flow: sign up, trial, book, cancel, book again, pay, attend, rate, points, profile', async () => {
   const m = await newMember('a63');
   const mgr = client();
-  assert.equal((await mgr.post('/api/auth/login', { email: 'admin@gym.local', password: 'Admin12345' })).status, 200);
+  assert.equal((await mgr.post('/api/auth/login', { email: 'admin@gym.local', password: DEMO_ADMIN_PASSWORD })).status, 200);
 
 
   assert.equal((await m.c.get('/api/me')).data.member.subscription_status, 'trial');

@@ -1,7 +1,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, client, raw, db, unique } = require('./helpers');
+const { start, stop, client, raw, db, unique, DEMO_ADMIN_PASSWORD } = require('./helpers');
 
 const PASSWORD = 'Test12345';
 const run = unique();
@@ -118,7 +118,7 @@ test('T14 a normal member cannot open the manager report', async () => {
 
 test('T15 the manager can open the report', async () => {
   const c = client();
-  const login = await c.post('/api/auth/login', { email: 'admin@gym.local', password: 'Admin12345' });
+  const login = await c.post('/api/auth/login', { email: 'admin@gym.local', password: DEMO_ADMIN_PASSWORD });
   assert.equal(login.status, 200);
   const r = await c.get('/api/admin/report');
   assert.equal(r.status, 200);
