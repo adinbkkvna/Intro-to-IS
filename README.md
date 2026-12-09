@@ -4,7 +4,7 @@
 |---|---|
 | **Lecture time** | 14:00 |
 | **Group** | 1 |
-| **Team** | cutefairy (team number: 1) |
+| **Team** |  (team number: 1) |
 | **Project name** | Gym Booking System (FitZone) |
 | **Course** | Introduction to Information Systems, KBTU |
 
