@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 process.env.BCRYPT_COST = process.env.BCRYPT_COST || '4';        
-process.env.LOGIN_RATE_LIMIT = process.env.LOGIN_RATE_LIMIT || '1000';
+process.env.LOGIN_RATE_LIMIT = '1000';
 
 const app = require('../src/app');
 const db = require('../src/db');
