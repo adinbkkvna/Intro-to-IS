@@ -29,7 +29,7 @@ Each member adds a short section about their own part: what Claude helped with, 
 
 ### Aiman (olzhaib)
 - Claude helped with: the admin API to edit and delete classes (`PATCH` and `DELETE /api/admin/sessions/:id`), the aim and objectives document, this file.
-- I checked or changed: [FILL IN]
+- I checked or changed: I tested the new endpoints manually: logged in as admin and edited a class; tried to delete a class with bookings and got a refusal; logged in as a member and was denied access (so regular member should not modify or delete sessions.). I read `src/routes/reviews.js` and `public/js/rating.js` and checked that a review is only accepted for classes the member attended.
 
 ### Adina (adinbkkvna)
 - Claude helped with: the Edit and Delete buttons on the manage page, browser tests.
